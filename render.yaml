@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: seatron-ai
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python -u server.py
+    envVars:
+      - key: NOVA_PUBLIC
+        value: "1"
+      - key: SEATRON_DEFAULT_PROVIDER
+        value: independent
+      - key: NOVA_PUBLIC_USE_ENV_KEYS
+        value: "0"

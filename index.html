@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEATRON — AI Assistant, Voice Commands &amp; 3D Animated Videos</title>
+  <meta name="theme-color" content="#93e87a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css?v=20261213s" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon seatron-eye-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="30" height="30">
+              <!-- Defined 2D Black Eye on Glowing Orange Background -->
+              <path d="M3 18 C8.5 8.5, 27.5 8.5, 33 18 C27.5 27.5, 8.5 27.5, 3 18 Z" fill="none" stroke="#050507" stroke-width="2.8" stroke-linejoin="round" />
+              <path d="M5.5 18 C10 10.8, 26 10.8, 30.5 18 C26 25.2, 10 25.2, 5.5 18 Z" fill="rgba(5,5,7,0.12)" />
+              <circle cx="18" cy="18" r="6.2" fill="#000000" />
+              <circle cx="18" cy="18" r="3.4" fill="none" stroke="#93e87a" stroke-width="1.2" />
+              <circle cx="18" cy="18" r="2.1" fill="#000000" />
+              <circle cx="16.2" cy="16.2" r="1.15" fill="#d8ffcb" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">SEATRON</div>
+            <div class="brand-sub">AI Studio &amp; 3D Video</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeSidebarBtn" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <span>+</span> New Chat
+      </button>
+
+      <div class="nav-modes" role="tablist" aria-label="Workspace Mode">
+        <button class="mode-tab active" data-view="chat" role="tab" aria-selected="true">
+          <span class="tab-logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z" />
+              <circle cx="9.5" cy="12" r="1" fill="currentColor" stroke="none" />
+              <circle cx="12.5" cy="12" r="1" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>AI Chat</span>
+        </button>
+        <button class="mode-tab" data-view="video" role="tab" aria-selected="false">
+          <span class="tab-logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" />
+              <polygon points="10 8.5 16 12 10 15.5" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>MULTIPLEX</span>
+        </button>
+        <button class="mode-tab" data-view="image" role="tab" aria-selected="false">
+          <span class="tab-logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none" />
+              <path d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19" />
+            </svg>
+          </span>
+          <span>Image Creator</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Recent Chats</div>
+      <div class="chat-history-list" id="chatHistoryList"></div>
+
+      <div class="sidebar-footer">
+        <button class="provider-pill" id="openSettingsBtn">
+          <span class="status-dot" id="providerDot"></span>
+          <span id="providerStatusText">Independent AI</span>
+          <span class="gear">⚙</span>
+        </button>
+        <button class="icon-btn" id="shareAccessBtn" title="Access SEATRON from other computers" aria-label="Share Access">🌐</button>
+        <button class="icon-btn" id="installAppBtn" title="Install SEATRON as an App" aria-label="Install App" hidden>📲</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle dark/light theme" aria-label="Toggle theme">🌙</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn sidebar-reopen-btn" id="openSidebarBtn" title="Open dashboard sidebar" aria-label="Open sidebar">☰</button>
+          <select id="personaSelect" class="persona-select" aria-label="AI Persona">
+            <option value="general">🔥 SEATRON General (Everything)</option>
+            <option value="coder">💻 Full-Stack Code &amp; App Builder</option>
+            <option value="director">🎬 3D Animation &amp; Video Director</option>
+            <option value="tutor">🎓 Patient Tutor &amp; Explainer</option>
+            <option value="writer">✍️ Creative Writer &amp; Storyteller</option>
+          </select>
+        </div>
+        <div class="topbar-right">
+          <button class="voice-sphere-btn" id="voiceSphereBtn" title="SEATRON Voice Core (distorts while speaking · click to mute/stop)">
+            <canvas id="voiceSphereCanvas" width="84" height="84"></canvas>
+          </button>
+          <span class="model-badge" id="activeModelBadge">Independent · Google Info</span>
+          <button class="btn-secondary btn-sm" id="topSettingsBtn">API Keys &amp; Settings</button>
+        </div>
+      </header>
+
+      <!-- Voice Command HUD -->
+      <div class="voice-hud" id="voiceHud" hidden>
+        <div class="voice-hud-pulse"></div>
+        <div class="voice-hud-text">
+          <strong id="voiceHudStatus">Listening for Voice Command...</strong>
+          <span id="voiceHudTranscript">Try: "Seatron, what is quantum computing?", "Make a 3D animated video of a solar system", or "Open video studio"!</span>
+        </div>
+        <label class="hud-loop-toggle">
+          <input type="checkbox" id="handsFreeLoopCheck" />
+          <span>Hands-Free Loop</span>
+        </label>
+        <button class="btn-secondary btn-xs" id="voiceHudStopBtn">Stop</button>
+      </div>
+
+      <!-- VIEW 1: CHAT -->
+      <section class="view-panel active" id="view-chat">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-badge">SEATRON AI · Voice Commands + MULTIPLEX 3D Video</div>
+            <h1>Welcome to <span class="glow-text">SEATRON</span></h1>
+            <p>Ask anything, speak voice commands, build &amp; preview live code, generate art, or create 3D animated videos.</p>
+            <div class="brain-setup-banner" id="brainSetupBanner">
+              <div class="brain-setup-info">
+                <strong>🧠 Upgrade to ChatGPT-Level Brain</strong>
+                <span>Currently using basic lookup fallback. Connect a free <b>Google Gemini</b> or <b>Groq (Llama 3.3 70B)</b> key for full intelligence.</span>
+              </div>
+              <button class="btn-primary btn-sm" id="quickConnectBrainBtn">Connect Free AI Key</button>
+            </div>
+            <div class="starter-grid">
+              <button class="starter-card" data-prompt="Make a 3D animated video of a futuristic neon solar system with orbiting planets">
+                <span class="starter-icon">🪐</span>
+                <strong>3D Animated Video</strong>
+                <span>Create a glowing 3D solar system animation &amp; export video</span>
+              </button>
+              <button class="starter-card" data-prompt="Build a sleek interactive scientific calculator in HTML, CSS, and JavaScript">
+                <span class="starter-icon">⚡</span>
+                <strong>Build &amp; Run Apps</strong>
+                <span>Write interactive HTML/JS with live preview</span>
+              </button>
+              <button class="starter-card" data-prompt="/image A glowing orange cybernetic lion in a futuristic obsidian city">
+                <span class="starter-icon">🎨</span>
+                <strong>Generate Artwork</strong>
+                <span>Create custom AI art and illustrations</span>
+              </button>
+              <button class="starter-card" data-prompt="Explain how neural networks learn using a simple real-world analogy">
+                <span class="starter-icon">🧠</span>
+                <strong>Learn Anything</strong>
+                <span>Clear explanations, brainstorming, writing &amp; math</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="messages-container" id="messagesContainer"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="thinking-splash" id="thinkingSplash" hidden aria-label="SEATRON is thinking">
+            <div class="splash-stage" aria-hidden="true">
+              <svg class="water-drop" viewBox="0 0 24 32" width="18" height="24">
+                <defs>
+                  <radialGradient id="dropBodyGrad" cx="38%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="28%" stop-color="#c4ffae" />
+                    <stop offset="68%" stop-color="#8be072" />
+                    <stop offset="100%" stop-color="#3da828" />
+                  </radialGradient>
+                </defs>
+                <path d="M12 1.5 C12 1.5 22 14 22 21 C22 26.5 17.5 30.5 12 30.5 C6.5 30.5 2 26.5 2 21 C2 14 12 1.5 12 1.5 Z" fill="url(#dropBodyGrad)" stroke="#d8ffcb" stroke-width="0.9" />
+                <path d="M8.2 15.5 C7 18.5 7.2 22.5 9.2 24.8" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span class="splash-crown"></span>
+              <span class="splash-ripple r1"></span>
+              <span class="splash-ripple r2"></span>
+              <span class="splash-ripple r3"></span>
+              <span class="splash-spritz s1"></span>
+              <span class="splash-spritz s2"></span>
+              <span class="splash-spritz s3"></span>
+              <span class="splash-spritz s4"></span>
+              <span class="splash-spritz s5"></span>
+              <span class="splash-spritz s6"></span>
+            </div>
+          </div>
+          <div class="attachments-bar" id="attachmentsBar"></div>
+          <div class="composer-box" id="composerDropZone">
+            <div class="composer-tools-row">
+              <button class="chip-btn active" data-action="auto" title="Smart auto-detect">🔥 Auto</button>
+              <button class="chip-btn" data-action="video" title="Generate 3D animated video">🎬 Make 3D Video</button>
+              <button class="chip-btn" data-action="image" title="Generate image">🎨 Make Image</button>
+              <button class="chip-btn" data-action="code" title="Coding & live preview">💻 Code Mode</button>
+            </div>
+            <div class="composer-input-row">
+              <input type="file" id="fileInput" multiple accept="image/*,.txt,.md,.py,.js,.ts,.json,.html,.css,.csv,.xml" hidden />
+              <button class="attach-orb-btn" id="attachBtn" title="Attach image, code, or document">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 1 1 4.95 4.95l-8.5 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78" />
+                </svg>
+              </button>
+              <button class="voice-mic-orb" id="micBtn" title="Speak Voice Command to SEATRON">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="#050507">
+                  <!-- Water Splash Icon in Black -->
+                  <path d="M12 2.2C12 2.2 7.2 8.7 7.2 12.7C7.2 15.4 9.3 17.5 12 17.5C14.7 17.5 16.8 15.4 16.8 12.7C16.8 8.7 12 2.2 12 2.2Z" />
+                  <circle cx="5.2" cy="9.4" r="1.4" />
+                  <circle cx="18.8" cy="9.4" r="1.4" />
+                  <path d="M4.2 16.2C3.1 16.7 2.5 17.5 2.5 18.3C2.5 20.1 6.7 21.5 12 21.5C17.3 21.5 21.5 20.1 21.5 18.3C21.5 17.5 20.9 16.7 19.8 16.2C20.1 16.7 20.3 17.1 20.3 17.5C20.3 18.8 16.6 19.8 12 19.8C7.4 19.8 3.7 18.8 3.7 17.5C3.7 17.1 3.9 16.7 4.2 16.2Z" />
+                </svg>
+              </button>
+              <textarea
+                id="chatInput"
+                rows="1"
+                placeholder="Message SEATRON or tap 🎤 for voice commands... (e.g. 'Make a 3D animated video of a rocket launching to Mars')"
+              ></textarea>
+              <button class="send-btn" id="sendBtn" title="Send message" aria-label="Send message">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="composer-hint">
+            Enter to send · 🎤 Voice Commands ("Seatron, open video studio" / "Make a 3D video of...") · Supports Gemini, OpenAI &amp; Ollama
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MULTIPLEX 3D ANIMATED VIDEO STUDIO -->
+      <section class="view-panel" id="view-video">
+        <div class="studio-layout">
+          <div class="studio-controls">
+            <h2 class="multiplex-title">🎬 MULTIPLEX</h2>
+            <p class="muted">Just type what you want in simple everyday words—no coding needed. MULTIPLEX creates your 3D animated video automatically.</p>
+
+            <label class="field-label" for="videoPromptInput">Describe Your Video (Simple Words)</label>
+            <textarea id="videoPromptInput" class="studio-textarea studio-prompt-open" rows="4" placeholder="Example: A glowing orange rocket blasting off into space, flying past Saturn's rings with bold sci-fi titles..."></textarea>
+
+            <div class="studio-row">
+              <div>
+                <label class="field-label" for="videoStyleSelect">Visual Look</label>
+                <select id="videoStyleSelect" class="studio-select">
+                  <option value="seatron">SEATRON Pista Green</option>
+                  <option value="cyber">3D Neon Cyber</option>
+                  <option value="cosmos">Deep Space &amp; Planets</option>
+                  <option value="sunset">3D Synthwave Sunset</option>
+                  <option value="minimal">Clean Motion Graphics</option>
+                  <option value="playful">Vibrant Cartoon 3D</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="videoAspectSelect">Screen Size</label>
+                <select id="videoAspectSelect" class="studio-select">
+                  <option value="16:9">16:9 (YouTube / HD)</option>
+                  <option value="9:16">9:16 (Shorts / Reels)</option>
+                  <option value="1:1">1:1 (Square)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="studio-row">
+              <div>
+                <label class="field-label" for="videoDurationInput">Length (seconds)</label>
+                <input id="videoDurationInput" type="number" min="4" max="30" value="10" class="studio-input" />
+              </div>
+              <div>
+                <label class="field-label" for="videoAudioToggle">Background Music</label>
+                <select id="videoAudioToggle" class="studio-select">
+                  <option value="on">Synth Music ON</option>
+                  <option value="off">Silent</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="studio-actions">
+              <button class="btn-primary" id="generate3DVideoBtn">🔥 Create Animated Video</button>
+              <button class="btn-secondary" id="generateVeoVideoBtn" title="Uses Google Gemini Veo Cloud API (requires Gemini API key with Veo access)">☁️ Cloud AI Video (Veo)</button>
+            </div>
+
+            <div class="studio-presets">
+              <span class="field-label">One-Click Ideas:</span>
+              <div class="preset-chips">
+                <button class="chip-btn preset-video-btn" data-preset="Rocket launch through glowing orange starfields to Mars">🚀 Rocket to Mars</button>
+                <button class="chip-btn preset-video-btn" data-preset="Orbiting 3D solar system with glowing sun and rings">🪐 Solar System</button>
+                <button class="chip-btn preset-video-btn" data-preset="Futuristic black and orange cyber grid with floating 3D crystals">🌆 Cyber Grid</button>
+                <button class="chip-btn preset-video-btn" data-preset="Product launch reveal for MULTIPLEX quantum core">💎 MULTIPLEX Reveal</button>
+              </div>
+            </div>
+
+            <div class="simple-storyboard" id="simpleSceneBuilder">
+              <div class="scene-json-header">
+                <span class="field-label" style="color:#aaf794;">✨ Easy Storyboard Editor (Plain Language)</span>
+                <button class="btn-secondary btn-xs" id="applySimpleBuilderBtn">Update Video</button>
+              </div>
+
+              <label class="field-label" for="simpleTitleInput">Video Main Title</label>
+              <input type="text" id="simpleTitleInput" class="studio-input" placeholder="e.g. JOURNEY TO MARS" />
+
+              <div class="storyboard-scene-card">
+                <div class="scene-card-badge">Part 1 (Opening)</div>
+                <input type="text" id="scene1CaptionInput" class="studio-input" placeholder="Opening headline text..." />
+                <select id="scene1VisualSelect" class="studio-select">
+                  <option value="rocket">🚀 Rocket Launch &amp; Starfield</option>
+                  <option value="solar">🪐 Solar System &amp; Orbiting Planets</option>
+                  <option value="crystal">💎 Floating 3D Crystals &amp; Neon Grid</option>
+                  <option value="cube">🧊 Spinning 3D Cube &amp; Energy Rings</option>
+                  <option value="pyramid">🔺 Glowing Pyramid &amp; Particle Storm</option>
+                </select>
+              </div>
+
+              <div class="storyboard-scene-card">
+                <div class="scene-card-badge">Part 2 (Finale)</div>
+                <input type="text" id="scene2CaptionInput" class="studio-input" placeholder="Finale headline text..." />
+                <select id="scene2VisualSelect" class="studio-select">
+                  <option value="solar">🪐 Orbiting Ringed Planet &amp; Stars</option>
+                  <option value="rocket">🚀 Rocket Orbiting Planet</option>
+                  <option value="crystal">💎 Floating 3D Crystals &amp; Neon Grid</option>
+                  <option value="cube">🧊 Spinning 3D Cube &amp; Energy Rings</option>
+                  <option value="pyramid">🔺 Glowing Pyramid &amp; Particle Storm</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-stage">
+            <div class="canvas-frame" id="canvasFrame">
+              <canvas id="videoCanvas" width="960" height="540"></canvas>
+              <video id="veoVideoPlayer" controls hidden></video>
+              <div class="stage-overlay" id="videoOverlayStatus"></div>
+            </div>
+
+            <div class="timeline-bar">
+              <button class="btn-secondary btn-sm" id="videoPlayPauseBtn">▶ Play</button>
+              <input type="range" id="videoScrubber" min="0" max="1000" value="0" />
+              <span id="videoTimeLabel" class="time-label">0.0s / 10.0s</span>
+              <button class="btn-primary btn-sm" id="exportWebmBtn">⬇ Export Video (.webm)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IMAGE CREATOR -->
+      <section class="view-panel" id="view-image">
+        <div class="image-studio">
+          <h2>🎨 SEATRON Image Creator</h2>
+          <p class="muted">Generate images via Gemini Imagen / OpenAI DALL-E, or instant glowing procedural artwork in Demo Mode.</p>
+          <div class="image-prompt-bar">
+            <input type="text" id="imageCreatorPrompt" class="studio-input" placeholder="Describe the image you want to create..." />
+            <button class="btn-primary" id="generateImagePageBtn">Generate Image</button>
+          </div>
+          <div class="image-gallery" id="imageGallery"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Live Code Preview Modal -->
+  <div class="modal-backdrop" id="previewModal" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>⚡ Live App Preview</h3>
+        <button class="icon-btn" id="closePreviewModalBtn">✕</button>
+      </div>
+      <iframe id="livePreviewFrame" sandbox="allow-scripts allow-forms allow-modals" title="Live code preview"></iframe>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙ SEATRON AI Provider &amp; Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="settingProvider">AI Brain / Provider</label>
+        <select id="settingProvider" class="studio-select">
+          <option value="gemini">Google Gemini API (Recommended · Free Tier + Live Google Search)</option>
+          <option value="groq">Groq Cloud API (Free &amp; Ultra-Fast GPT-OSS 120B)</option>
+          <option value="openai">OpenAI API (GPT-4o, DALL-E 3)</option>
+          <option value="custom">Custom / Local OpenAI-Compatible (Ollama, OpenRouter)</option>
+          <option value="independent">Basic Lookup Mode (Wikipedia/News only, No Key)</option>
+        </select>
+
+        <div class="api-help-links">
+          <span>Get a free key in 30s:</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google Gemini Key ↗</a>
+          <span>·</span>
+          <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Groq Free Key ↗</a>
+        </div>
+
+        <div id="groqFields" class="provider-fields" hidden>
+          <label class="field-label" for="groqKeyInput">Groq API Key</label>
+          <input type="password" id="groqKeyInput" class="studio-input" placeholder="gsk_..." />
+          <label class="field-label" for="groqModelInput">Groq Model</label>
+          <input type="text" id="groqModelInput" class="studio-input" value="openai/gpt-oss-120b" />
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="googleGroundingCheck" checked />
+          <label for="googleGroundingCheck">Enable Live Google Info &amp; Search Grounding</label>
+        </div>
+
+        <div class="voice-settings-box">
+          <div class="field-label" style="color:#aaf794;">🎙 SEATRON Voice &amp; ElevenLabs Pack</div>
+          <button class="voice-assist-btn" id="voiceCommandBtn" title="Activate SEATRON Voice Assistant">
+            <span class="voice-core-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="#000000">
+                <path d="M12 2.2C12 2.2 6.8 9.2 6.8 13.6C6.8 16.6 9.1 19 12 19C14.9 19 17.2 16.6 17.2 13.6C17.2 9.2 12 2.2 12 2.2ZM5.2 15.8C4 16.2 3.2 17.1 3.2 18C3.2 19.8 7.1 21.2 12 21.2C16.9 21.2 20.8 19.8 20.8 18C20.8 17.1 20 16.2 18.8 15.8C19.2 16.3 19.4 16.8 19.4 17.3C19.4 18.6 16.1 19.6 12 19.6C7.9 19.6 4.6 18.6 4.6 17.3C4.6 16.8 4.8 16.3 5.2 15.8Z" />
+              </svg>
+            </span>
+            <span class="voice-btn-label">SEATRON VOICE</span>
+          </button>
+          <div class="checkbox-row">
+            <input type="checkbox" id="settingVoiceReplyCheck" checked />
+            <label for="settingVoiceReplyCheck">🔊 Speak AI Replies Automatically (Villain Voice)</label>
+          </div>
+          <label class="field-label" for="elevenLabsVoiceIdInput">ElevenLabs Voice ID</label>
+          <input type="text" id="elevenLabsVoiceIdInput" class="studio-input" value="2gPFXx8pN3Avh27Dw5Ma" />
+          <label class="field-label" for="elevenLabsKeyInput">ElevenLabs API Key (for exact cloud voice)</label>
+          <input type="password" id="elevenLabsKeyInput" class="studio-input" placeholder="sk_... (leave blank to use built-in deep villain voice)" />
+        </div>
+
+        <div id="geminiFields" class="provider-fields" hidden>
+          <label class="field-label" for="geminiKeyInput">Gemini API Key</label>
+          <input type="password" id="geminiKeyInput" class="studio-input" placeholder="AIza..." />
+          <label class="field-label" for="geminiModelInput">Gemini Chat Model</label>
+          <input type="text" id="geminiModelInput" class="studio-input" value="gemini-3.5-flash-lite" />
+          <label class="field-label" for="geminiImageModelInput">Gemini Image Model</label>
+          <input type="text" id="geminiImageModelInput" class="studio-input" value="gemini-2.5-flash-image" />
+          <label class="field-label" for="geminiVeoModelInput">Gemini Veo Video Model</label>
+          <input type="text" id="geminiVeoModelInput" class="studio-input" value="veo-2.0-generate-001" />
+        </div>
+
+        <div id="openaiFields" class="provider-fields" hidden>
+          <label class="field-label" for="openaiKeyInput">OpenAI API Key</label>
+          <input type="password" id="openaiKeyInput" class="studio-input" placeholder="sk-..." />
+          <label class="field-label" for="openaiModelInput">OpenAI Chat Model</label>
+          <input type="text" id="openaiModelInput" class="studio-input" value="gpt-4o-mini" />
+        </div>
+
+        <div id="customFields" class="provider-fields" hidden>
+          <label class="field-label" for="customBaseUrlInput">Base URL</label>
+          <input type="text" id="customBaseUrlInput" class="studio-input" value="http://localhost:11434/v1" />
+          <label class="field-label" for="customModelInput">Model Name</label>
+          <input type="text" id="customModelInput" class="studio-input" value="llama3.2" />
+          <label class="field-label" for="customKeyInput">API Key (optional for Ollama)</label>
+          <input type="password" id="customKeyInput" class="studio-input" placeholder="Optional" />
+        </div>
+
+        <label class="field-label" for="temperatureInput">Creativity (Temperature): <span id="tempValLabel">0.7</span></label>
+        <input type="range" id="temperatureInput" min="0" max="1.5" step="0.1" value="0.7" />
+
+        <label class="field-label" for="customSystemPromptInput">Custom System Instructions (Optional)</label>
+        <textarea id="customSystemPromptInput" class="studio-textarea" rows="3" placeholder="e.g. Always be concise and include helpful examples..."></textarea>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="saveServerConfigCheck" checked />
+          <label for="saveServerConfigCheck">Also save keys locally on this PC (.nova_config.json)</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelSettingsBtn">Cancel</button>
+        <button class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Multi-Computer Access Modal -->
+  <div class="modal-backdrop" id="shareModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🌐 Access SEATRON From Any Computer</h3>
+        <button class="icon-btn" id="closeShareModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Use these links so other laptops, phones, and computers can open SEATRON like a ChatGPT web app.</p>
+
+        <div class="voice-settings-box">
+          <div class="field-label" style="color:#aaf794;">1. Same Wi-Fi / Office Network (Active Now)</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="lanShareUrlInput" class="studio-input" readonly value="Checking network IP..." />
+            <button class="btn-primary btn-sm" id="copyLanUrlBtn">Copy</button>
+          </div>
+          <span class="muted">Open this URL on any computer connected to the same Wi-Fi. (Allow Python in Windows Firewall if prompted.)</span>
+        </div>
+
+        <div class="voice-settings-box">
+          <div class="field-label" style="color:#aaf794;">2. Worldwide Public HTTPS Link (Instant Tunnel)</div>
+          <span class="muted">For a global <code>https://...</code> link usable from any computer anywhere (including full mic voice commands &amp; app install), install Cloudflare Tunnel once in PowerShell and double-click <b>share_public.bat</b>:</span>
+          <code style="padding:8px;border-radius:8px;background:#050705;border:1px solid #2a5e25;font-size:0.78rem;">winget install Cloudflare.cloudflared</code>
+        </div>
+
+        <div class="voice-settings-box">
+          <div class="field-label" style="color:#aaf794;">3. Permanent 24/7 Website (Like ChatGPT)</div>
+          <span class="muted">Upload this folder to GitHub and deploy with <b>render.yaml</b> (Render.com Free Blueprint) or <b>Dockerfile</b> (Railway / Cloud Run / Fly.io) to get a permanent public URL.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="doneShareModalBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/markdown.js?v=20261213s"></script>
+  <script src="/video-studio.js?v=20261213s"></script>
+  <script src="/app.js?v=20261213s"></script>
+</body>
+</html>
